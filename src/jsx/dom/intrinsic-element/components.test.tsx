@@ -1192,7 +1192,9 @@ describe('intrinsic element', () => {
         )
       }
       render(<App />, root)
-      expect(root.innerHTML).toBe('<form method="post"><input type="submit" value="Submit"></form>')
+      expect(root.innerHTML).toBe(
+        '<form method="post"><input type="submit" value="Submit" formaction="/entries"></form>'
+      )
     })
 
     it('toggle show / hide input', async () => {
@@ -1257,7 +1259,7 @@ describe('intrinsic element', () => {
       }
       render(<App />, root)
       expect(root.innerHTML).toBe(
-        '<form method="post"><button type="submit">Submit</button></form>'
+        '<form method="post"><button type="submit" formaction="/entries">Submit</button></form>'
       )
     })
 

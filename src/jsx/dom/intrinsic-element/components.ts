@@ -414,6 +414,9 @@ const formActionableElement = (
         el.removeEventListener('click', onClick)
       }
     })
+  } else if (typeof formAction === 'string') {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ;(props as any).formAction = formAction
   }
 
   return {
