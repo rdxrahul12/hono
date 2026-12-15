@@ -111,6 +111,9 @@ const decodeURIWithPreservedPercent: Decoder = (value) =>
 export const getPath = (request: Request): string => {
   const url = request.url
   const start = url.charCodeAt(0) === 47 ? 0 : url.indexOf('/', url.indexOf(':') + 4)
+  if (start === -1) {
+    return '/'
+  }
   let i = start
   for (; i < url.length; i++) {
     const charCode = url.charCodeAt(i)

@@ -121,6 +121,16 @@ describe('url', () => {
       expect(path).toBe('/hello/hey/')
     })
 
+    it.each([
+      'http://example.com',
+      'https://example.com',
+      'http://example.com?name=foo',
+      'http://example.com#top',
+      'http://example.com:8080',
+    ])('getPath - no path slash returns `/` for %s', (url) => {
+      expect(getPath({ url } as Request)).toBe('/')
+    })
+
     it('getPath - http+unix', () => {
       const path = getPath(new Request('http+unix://%2Ftmp%2Fsocket%2Esock/hello/'))
       expect(path).toBe('/hello/')
