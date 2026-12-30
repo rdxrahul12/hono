@@ -120,6 +120,10 @@ export const compress = (options?: CompressionOptions): MiddlewareHandler => {
       return
     }
 
+    if (ctx.req.method === 'HEAD') {
+      ctx.res.body.cancel().catch(() => {})
+    }
+
     // Compress the response. A HEAD response carries the same headers without the body.
     ctx.res =
       ctx.req.method === 'HEAD'

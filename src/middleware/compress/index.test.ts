@@ -437,6 +437,75 @@ describe('Compress Middleware', () => {
     })
   })
 
+  describe('HEAD Body Cancellation', () => {
+    const buildApp = (body: ReadableStream) => {
+      const app = new Hono()
+      app.use('*', compress({ threshold: 0 }))
+      app.get('/stream', (c) => c.body(body, 200, { 'Content-Type': 'text/plain' }))
+      return app
+    }
+
+    it.each(['gzip', 'deflate'] as const)(
+      'should cancel the discarded GET body once for HEAD with %s encoding',
+      async (encoding) => {
+        let cancellations = 0
+        const body = new ReadableStream({
+          cancel() {
+            cancellations++
+          },
+        })
+        const app = buildApp(body)
+
+        const res = await app.request('/stream', {
+          method: 'HEAD',
+          headers: { 'Accept-Encoding': encoding },
+        })
+
+        expect(res.headers.get('Content-Encoding')).toBe(encoding)
+        expect(res.body).toBeNull()
+        expect(cancellations).toBe(1)
+      }
+    )
+
+    it('should ignore a rejected body cancellation', async () => {
+      const body = new ReadableStream({
+        cancel() {
+          return Promise.reject(new Error('cancel failed'))
+        },
+      })
+      const app = buildApp(body)
+
+      const res = await app.request('/stream', {
+        method: 'HEAD',
+        headers: { 'Accept-Encoding': 'gzip' },
+      })
+
+      expect(res.status).toBe(200)
+      expect(res.headers.get('Content-Encoding')).toBe('gzip')
+      expect(res.body).toBeNull()
+    })
+
+    it('should not wait for body cancellation to settle', async () => {
+      let cancelCalled = false
+      const body = new ReadableStream({
+        cancel() {
+          cancelCalled = true
+          return new Promise<void>(() => {})
+        },
+      })
+      const app = buildApp(body)
+
+      const res = await app.request('/stream', {
+        method: 'HEAD',
+        headers: { 'Accept-Encoding': 'gzip' },
+      })
+
+      expect(cancelCalled).toBe(true)
+      expect(res.headers.get('Content-Encoding')).toBe('gzip')
+      expect(res.body).toBeNull()
+    })
+  })
+
   describe('Encoding Option', () => {
     const buildApp = (encoding: 'gzip' | 'deflate') => {
       const app = new Hono()
