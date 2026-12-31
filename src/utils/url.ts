@@ -111,6 +111,12 @@ const decodeURIWithPreservedPercent: Decoder = (value) =>
 export const getPath = (request: Request): string => {
   const url = request.url
   const start = url.charCodeAt(0) === 47 ? 0 : url.indexOf('/', url.indexOf(':') + 4)
+  // When the URL has a scheme and authority but no path slash (e.g.
+  // `http://example.com` or `http://example.com?name=foo`), `indexOf` returns
+  // `-1`. Treat that as the root path instead of slicing from `-1`.
+  if (start === -1) {
+    return '/'
+  }
   let i = start
   for (; i < url.length; i++) {
     const charCode = url.charCodeAt(i)

@@ -114,6 +114,13 @@ describe('url', () => {
       expect(path).toBe('/hello/hey')
     })
 
+    it('getPath - no path slash', () => {
+      expect(getPath(new Request('https://example.com'))).toBe('/')
+      expect(getPath(new Request('https://example.com?name=foo'))).toBe('/')
+      expect(getPath(new Request('https://example.com#section'))).toBe('/')
+      expect(getPath({ url: 'https://example.com' } as Request)).toBe('/')
+    })
+
     it('getPath - with trailing slash', () => {
       let path = getPath(new Request('https://example.com/hello/'))
       expect(path).toBe('/hello/')
