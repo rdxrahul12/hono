@@ -429,6 +429,26 @@ describe('Compress Middleware', () => {
       expect(noEncoding.headers.get('Content-Length')).toBe('1024')
     })
 
+    it('should cancel the original body for HEAD requests', async () => {
+      let cancellations = 0
+      const body = new ReadableStream({
+        cancel() {
+          cancellations++
+        },
+      })
+      const headApp = new Hono()
+      headApp.use('*', compress({ threshold: 0 }))
+      headApp.get('/stream', (c) => c.body(body, 200, { 'Content-Type': 'text/plain' }))
+      const response = await headApp.request('/stream', {
+        method: 'HEAD',
+        headers: { 'Accept-Encoding': 'gzip' },
+      })
+      expect(response.body).toBeNull()
+      // Allow the (non-awaited) cancellation to settle.
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      expect(cancellations).toBe(1)
+    })
+
     it('should compress custom 404 Not Found responses', async () => {
       const res = await testCompression('/not-found', 'gzip', 'gzip')
       expect(res.status).toBe(404)
